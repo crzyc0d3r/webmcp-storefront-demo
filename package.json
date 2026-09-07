@@ -1,0 +1,15 @@
+{
+  "name": "webmcp-storefront-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A static storefront that exposes its actions as WebMCP tools, with a polyfill/agent panel and an offline Python agent.",
+  "license": "MIT",
+  "scripts": {
+    "serve": "python -m http.server -d site 8000",
+    "check": "node --check site/webmcp-shim.js && node --check site/app.js && node --check site/products.js",
+    "test": "node --test tests/shim.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

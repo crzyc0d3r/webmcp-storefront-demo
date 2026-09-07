@@ -1,0 +1,2 @@
+# The demo itself is dependency-free (stdlib only). pytest runs the Python tests.
+pytest>=7.0

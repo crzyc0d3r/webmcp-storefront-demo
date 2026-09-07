@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summit Outfitters - WebMCP storefront demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Summit Outfitters</h1>
+      <p class="tagline">A fake storefront that exposes its actions as WebMCP tools.</p>
+    </div>
+    <div class="auth">
+      <span id="auth-status">Browsing as guest</span>
+      <button id="login-btn" type="button">Sign in</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section id="products" class="card" aria-labelledby="products-heading">
+      <h2 id="products-heading">Products</h2>
+      <p class="muted">Imperative tools: <code>list_products</code>, <code>add_to_cart</code>.</p>
+      <ul id="product-list" class="product-grid"></ul>
+    </section>
+
+    <section id="cart" class="card" aria-labelledby="cart-heading">
+      <h2 id="cart-heading">Cart</h2>
+      <p class="muted">Imperative tools: <code>get_cart</code>, <code>remove_from_cart</code>,
+        and <code>checkout</code> (only registered while signed in).</p>
+      <ul id="cart-items" class="cart-list"></ul>
+      <p class="total">Total: <strong id="cart-total">$0.00</strong></p>
+      <button id="checkout-btn" type="button" disabled>Sign in to check out</button>
+      <ol id="orders" class="orders"></ol>
+    </section>
+
+    <section id="flights" class="card" aria-labelledby="flights-heading">
+      <h2 id="flights-heading">Flights to the trailhead</h2>
+      <p class="muted">Declarative tool: the <code>&lt;form toolname&gt;</code> below becomes
+        <code>search_flights</code>; its JSON Schema is inferred from the inputs.</p>
+
+      <!--
+        Declarative WebMCP tool. `toolname` + `tooldescription` register the form as a tool,
+        `toolautosubmit` lets the agent submit it, and `toolparamdescription` documents a field.
+        Labels double as parameter descriptions; `required` inputs become required properties.
+      -->
+      <form id="flight-form"
+            toolname="search_flights"
+            tooldescription="Search available flights between two cities"
+            toolautosubmit>
+        <div class="field">
+          <label for="flight-from">From</label>
+          <input id="flight-from" name="from" type="text" required placeholder="e.g. Denver">
+        </div>
+        <div class="field">
+          <label for="flight-to">To</label>
+          <input id="flight-to" name="to" type="text" required placeholder="e.g. Reno">
+        </div>
+        <div class="field">
+          <label for="flight-date">Departure date</label>
+          <input id="flight-date" name="date" type="date">
+        </div>
+        <div class="field">
+          <label for="flight-passengers">Passengers</label>
+          <input id="flight-passengers" name="passengers" type="number" min="1" max="9" value="1"
+                 toolparamdescription="Number of travellers, 1-9">
+        </div>
+        <div class="field">
+          <label for="flight-cabin">Cabin</label>
+          <select id="flight-cabin" name="cabin">
+            <option value="economy">Economy</option>
+            <option value="business">Business</option>
+          </select>
+        </div>
+        <button type="submit">Search</button>
+      </form>
+      <ul id="flight-results" class="flight-list"></ul>
+    </section>
+
+    <section id="activity-section" class="card" aria-labelledby="activity-heading">
+      <h2 id="activity-heading">Activity</h2>
+      <p class="muted">Human clicks and agent tool calls land in the same UI, in front of the user.</p>
+      <ol id="activity" class="activity"></ol>
+    </section>
+  </main>
+
+  <!-- 1. Polyfill `document.modelContext` when the browser lacks it, and render the agent panel. -->
+  <script src="webmcp-shim.js"></script>
+  <!-- 2. Product catalog (shared with the Python re-implementation in agent/storefront.py). -->
+  <script src="products.js"></script>
+  <!-- 3. Storefront UI + tool registration. -->
+  <script src="app.js"></script>
+</body>
+</html>
