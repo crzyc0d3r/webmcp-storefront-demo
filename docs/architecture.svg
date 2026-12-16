@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="736" viewBox="0 0 1440 736" role="img" aria-labelledby="title description">
+  <title id="title">WebMCP storefront demo · Architecture and data flow</title>
+  <desc id="description">index.html products, cart, flight form → app.js state + registerTool(). app.js state + registerTool() → document.modelContext (registerTool(tool, AbortSignal)). form toolname=search_flights (declarative) → document.modelContext (schema inferred from inputs). document.modelContext → browser agent / LLM (tool list + JSON Schema). browser agent / LLM → document.modelContext (executeTool(name, JSON)). document.modelContext → app.js state + registerTool() (execute() or fill form + submit). index.html → manifest.py. tools.json → manifest.py. manifest.py → agent.py scripted plan (same manifest). agent.py scripted plan → storefront.py (validated calls).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-file" class="glyph"><path d="M4 10h16l5 6h19v25H4ZM4 22h40M12 31h13"/></g>
+    <g id="i-search" class="glyph"><circle cx="20" cy="20" r="15"/><path d="M31 31l13 13M13 21l4 4 10-11"/></g>
+  </defs>
+  <rect x="1" y="1" width="1438" height="734" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="985" y="12" width="395" height="664" rx="17"/>
+    <rect class="panel" x="8" y="8" width="619" height="304" rx="17"/>
+    <rect class="panel" x="635" y="8" width="342" height="490" rx="17"/>
+    <g class="gray"><path d="M172.38,146.26 C170.31,159.95 167.93,175.7 165.71,190.39" class="edge-bg"/><path d="M172.38,146.26 C170.31,159.95 167.93,175.7 165.71,190.39" class="edge"/><polygon class="arrow" points="169.34,190.52 164.24,200.17 162.21,189.45"/></g>
+    <g class="gray"><path d="M199.61,280.84 C237.35,312.46 295.95,356.18 355,379 439.09,411.51 538.15,426.85 621.05,433.91" class="edge-bg"/><path d="M199.61,280.84 C237.35,312.46 295.95,356.18 355,379 439.09,411.51 538.15,426.85 621.05,433.91" class="edge"/><polygon class="arrow" points="621.11,430.3 631.08,434.72 620.53,437.49"/></g>
+    <g class="gray"><path d="M606.8,273.67 C611.79,275.31 616.79,277.04 621.79,278.86" class="edge-bg"/><path d="M606.8,273.67 C611.79,275.31 616.79,277.04 621.79,278.86" class="edge"/><polygon class="arrow" points="622.98,275.45 631.32,282.48 620.41,282.19"/></g>
+    <g class="gray"><path d="M794.71,498 C792.03,520.23 786.19,545.1 774,565 771.27,569.46 768.05,573.68 764.5,577.66" class="edge-bg"/><path d="M794.71,498 C792.03,520.23 786.19,545.1 774,565 771.27,569.46 768.05,573.68 764.5,577.66" class="edge"/><polygon class="arrow" points="767.11,580.15 757.26,584.85 762.03,575.03"/></g>
+    <g class="gray"><path d="M611.85,587.63 C603.63,581.29 596.38,573.81 591,565 577.34,542.62 575.51,527.16 591,506 599.73,494.08 610.65,484.29 622.89,476.26" class="edge-bg"/><path d="M611.85,587.63 C603.63,581.29 596.38,573.81 591,565 577.34,542.62 575.51,527.16 591,506 599.73,494.08 610.65,484.29 622.89,476.26" class="edge"/><polygon class="arrow" points="620.92,473.24 631.62,471.09 624.59,479.44"/></g>
+    <g class="gray"><path d="M635,419.86 C605.3,410.88 576.09,397.86 552,379 528.67,360.74 546.07,335.78 521,320 500.39,307.03 325.65,317.79 302,312 279.29,306.44 255.89,297.09 234.74,287.06" class="edge-bg"/><path d="M635,419.86 C605.3,410.88 576.09,397.86 552,379 528.67,360.74 546.07,335.78 521,320 500.39,307.03 325.65,317.79 302,312 279.29,306.44 255.89,297.09 234.74,287.06" class="edge"/><polygon class="arrow" points="233.42,290.43 225.75,282.66 236.59,283.95"/></g>
+    <g class="gray"><path d="M1111.46,142.43 C1122.42,158.75 1135.77,178.63 1147.63,196.28" class="edge-bg"/><path d="M1111.46,142.43 C1122.42,158.75 1135.77,178.63 1147.63,196.28" class="edge"/><polygon class="arrow" points="1150.6,194.25 1153.35,204.81 1144.62,198.27"/></g>
+    <g class="gray"><path d="M1254.26,142.43 C1241.52,158.99 1225.96,179.2 1212.22,197.04" class="edge-bg"/><path d="M1254.26,142.43 C1241.52,158.99 1225.96,179.2 1212.22,197.04" class="edge"/><polygon class="arrow" points="1215.27,198.99 1206.13,204.96 1209.56,194.6"/></g>
+    <g class="gray"><path d="M1178,276.66 C1178,308.26 1178,356.15 1178,391.74" class="edge-bg"/><path d="M1178,276.66 C1178,308.26 1178,356.15 1178,391.74" class="edge"/><polygon class="arrow" points="1181.61,391.44 1178,401.74 1174.4,391.44"/></g>
+    <g class="gray"><path d="M1178,474.44 C1178,502.35 1178,542.46 1178,573.67" class="edge-bg"/><path d="M1178,474.44 C1178,502.35 1178,542.46 1178,573.67" class="edge"/><polygon class="arrow" points="1181.61,573.51 1178,583.81 1174.4,573.51"/></g>
+    <rect fill="var(--cluster)" x="210" y="12" width="215" height="34" rx="8"/><text x="317.5" y="34.6" class="head">Storefront page (site/)</text>
+    <rect fill="var(--cluster)" x="687.5" y="12" width="237" height="34" rx="8"/><text x="806" y="34.6" class="head">document.modelContext</text>
+    <rect fill="var(--cluster)" x="1077" y="16" width="211" height="34" rx="8"/><text x="1182.5" y="38.6" class="head">Offline agent (agent/)</text>
+    <g class="blue"><rect class="node" x="28.5" y="70" width="299" height="76" rx="14"/><circle class="well" cx="59.5" cy="108" r="20"/><use xlink:href="#i-doc" transform="translate(46.3,94.8) scale(.55)"/><text x="199" y="102.5" class="main">index.html</text><text x="199" y="125.5" class="sub">products, cart, flight form</text></g>
+    <g class="blue"><rect class="node" x="28" y="204.5" width="260" height="76" rx="14"/><circle class="well" cx="59" cy="242.5" r="20"/><use xlink:href="#i-code" transform="translate(45.8,229.3) scale(.55)"/><text x="179" y="237" class="main">app.js</text><text x="179" y="260" class="sub">state + registerTool()</text></g>
+    <g class="blue"><rect class="node" x="315.5" y="193" width="291" height="99" rx="14"/><circle class="well" cx="346.5" cy="242.5" r="20"/><use xlink:href="#i-search" transform="translate(333.3,229.3) scale(.55)"/><text x="482" y="225.5" class="main">form</text><text x="482" y="248.5" class="main">toolname=search_flights</text><text x="482" y="271.5" class="sub">(declarative)</text></g>
+    <g class="blue"><rect class="node" x="654.5" y="70" width="303" height="76" rx="14"/><circle class="well" cx="685.5" cy="108" r="20"/><use xlink:href="#i-doc" transform="translate(672.3,94.8) scale(.55)"/><text x="827" y="102.5" class="main">native (Chrome/Edge, flag</text><text x="827" y="125.5" class="main">or origin trial)</text></g>
+    <g class="blue"><rect class="node" x="655" y="402" width="282" height="76" rx="14"/><circle class="well" cx="686" cy="440" r="20"/><use xlink:href="#i-code" transform="translate(672.8,426.8) scale(.55)"/><text x="817" y="434.5" class="main">webmcp-shim.js polyfill</text><text x="817" y="457.5" class="sub">+ Agent panel</text></g>
+    <g class="violet"><rect class="node" x="572" y="588" width="256" height="68" rx="14"/><circle class="well" cx="603" cy="622" r="20"/><use xlink:href="#i-chip" transform="translate(589.8,608.8) scale(.55)"/><text x="721" y="628" class="main">browser agent / LLM</text></g>
+    <g class="blue"><rect class="node" x="1004.5" y="74" width="169" height="68" rx="14"/><circle class="well" cx="1035.5" cy="108" r="20"/><use xlink:href="#i-doc" transform="translate(1022.3,94.8) scale(.55)"/><text x="1110" y="114" class="main">index.html</text></g>
+    <g class="blue"><rect class="node" x="1089.5" y="208.5" width="177" height="68" rx="14"/><circle class="well" cx="1120.5" cy="242.5" r="20"/><use xlink:href="#i-code" transform="translate(1107.3,229.3) scale(.55)"/><text x="1199" y="248.5" class="main">manifest.py</text></g>
+    <g class="blue"><rect class="node" x="1200" y="74" width="160" height="68" rx="14"/><circle class="well" cx="1231" cy="108" r="20"/><use xlink:href="#i-file" transform="translate(1217.8,94.8) scale(.55)"/><text x="1301" y="114" class="main">tools.json</text></g>
+    <g class="blue"><rect class="node" x="1043.5" y="406" width="269" height="68" rx="14"/><circle class="well" cx="1074.5" cy="440" r="20"/><use xlink:href="#i-code" transform="translate(1061.3,426.8) scale(.55)"/><text x="1199" y="446" class="main">agent.py scripted plan</text></g>
+    <g class="blue"><rect class="node" x="1083.5" y="588" width="189" height="68" rx="14"/><circle class="well" cx="1114.5" cy="622" r="20"/><use xlink:href="#i-code" transform="translate(1101.3,608.8) scale(.55)"/><text x="1199" y="628" class="main">storefront.py</text></g>
+    <g class="gray"><rect class="pill" x="359" y="324" width="156" height="51" rx="10"/><text x="437" y="344.6" class="badge">registerTool(tool,</text><text x="437" y="365.6" class="badge">AbortSignal)</text></g>
+    <g class="gray"><rect class="pill" x="764.07" y="324" width="146" height="51" rx="10"/><text x="837.07" y="344.6" class="badge">schema inferred</text><text x="837.07" y="365.6" class="badge">from inputs</text></g>
+    <g class="gray"><rect class="pill" x="797.43" y="510" width="143" height="51" rx="10"/><text x="868.93" y="530.6" class="badge">tool list + JSON</text><text x="868.93" y="551.6" class="badge">Schema</text></g>
+    <g class="gray"><rect class="pill" x="595" y="510" width="169" height="51" rx="10"/><text x="679.5" y="530.6" class="badge">executeTool(name,</text><text x="679.5" y="551.6" class="badge">JSON)</text></g>
+    <g class="gray"><rect class="pill" x="556" y="324" width="138" height="51" rx="10"/><text x="625" y="344.6" class="badge">execute() or fill</text><text x="625" y="365.6" class="badge">form + submit</text></g>
+    <g class="gray"><rect class="pill" x="1182" y="334.5" width="134" height="30" rx="10"/><text x="1249" y="355.1" class="badge">same manifest</text></g>
+    <g class="gray"><rect class="pill" x="1182" y="520.5" width="131" height="30" rx="10"/><text x="1247.5" y="541.1" class="badge">validated calls</text></g>
+  </g>
+</svg>

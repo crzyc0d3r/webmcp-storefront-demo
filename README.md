@@ -1,9 +1,11 @@
-# webmcp-storefront-demo
+# WebMCP storefront demo
 
 A self-contained demo of **WebMCP**, the browser API proposed by the Chrome and Edge
 teams that lets a web page declare its actions as callable tools, so that a visiting
 agent can call `add_to_cart({productId: "sku-1001"})` instead of hunting for the right
 button and clicking it.
+
+[Run the project](#running-it) · [Code map](#code-map)
 
 The demo is a tiny fake storefront (products, a cart, a flight-search form) written as
 static HTML/JS with no build step. It shows:
@@ -103,30 +105,7 @@ How the pieces fit:
 * `agent/manifest.py` re-implements the shim's schema inference in Python so that the
   offline agent (and CI) sees exactly the same manifest as the browser.
 
-```mermaid
-flowchart LR
-  subgraph Page["Storefront page (site/)"]
-    UI["index.html<br/>products, cart, flight form"]
-    APP["app.js<br/>state + registerTool()"]
-    FORM["form toolname=search_flights<br/>(declarative)"]
-    UI --> APP
-  end
-  subgraph MC["document.modelContext"]
-    NATIVE["native (Chrome/Edge, flag or origin trial)"]
-    SHIM["webmcp-shim.js polyfill<br/>+ Agent panel"]
-  end
-  APP -- "registerTool(tool, AbortSignal)" --> MC
-  FORM -- "schema inferred from inputs" --> MC
-  MC -- "tool list + JSON Schema" --> AGENT["browser agent / LLM"]
-  AGENT -- "executeTool(name, JSON)" --> MC
-  MC -- "execute() or fill form + submit" --> APP
-  subgraph Offline["Offline agent (agent/)"]
-    HTML["index.html"] --> MAN["manifest.py"]
-    TJ["tools.json"] --> MAN
-    MAN -- "same manifest" --> PLAN["agent.py scripted plan"]
-    PLAN -- "validated calls" --> SF["storefront.py"]
-  end
-```
+![WebMCP storefront demo · Architecture and data flow](docs/architecture.svg)
 
 ## Running it
 
